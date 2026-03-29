@@ -14,5 +14,5 @@ export const accountsApi = {
   remove: async (id: number): Promise<void> => {
     await api.delete(`/accounts/${id}`)
   },
-  connectUrl: (platform: string) => `/api/accounts/${platform}/connect`,
+  connectUrl: (platform: string, popup = false) => `/api/accounts/${platform}/connect${popup ? '?popup=true' : ''}`,
 }

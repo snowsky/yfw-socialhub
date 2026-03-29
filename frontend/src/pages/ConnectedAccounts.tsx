@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AlertCircle, CheckCircle2, Link2, ShieldCheck, Trash2 } from 'lucide-react'
 import Button from '../components/ui/Button'
@@ -26,35 +26,85 @@ const CONNECTORS = [
   },
 ] as const
 
+type BannerState = {
+  tone: 'success' | 'error'
+  message: string
+} | null
+
+type OAuthMessage = {
+  source?: string
+  connected?: string | null
+  error?: string | null
+}
+
 export default function ConnectedAccounts() {
   const [searchParams] = useSearchParams()
   const [pendingDelete, setPendingDelete] = useState<ConnectedAccount | null>(null)
-  const { data: accounts, isLoading } = useAccounts()
+  const [banner, setBanner] = useState<BannerState>(null)
+  const popupRef = useRef<Window | null>(null)
+  const { data: accounts, isLoading, refetch } = useAccounts()
   const deleteMutation = useDeleteAccount()
 
-  const banner = useMemo(() => {
+  useEffect(() => {
     const connected = searchParams.get('connected')
     const error = searchParams.get('error')
     if (connected) {
-      return {
-        tone: 'success' as const,
-        message: `${connected} connected successfully.`,
-      }
+      setBanner({ tone: 'success', message: `${connected} connected successfully.` })
+      return
     }
     if (error) {
-      return {
-        tone: 'error' as const,
-        message: `Connection failed: ${error}`,
-      }
+      setBanner({ tone: 'error', message: `Connection failed: ${error}` })
+      return
     }
-    return null
+    setBanner(null)
   }, [searchParams])
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent<OAuthMessage>) => {
+      if (popupRef.current && event.source !== popupRef.current) return
+      if (event.data?.source !== 'socialhub-oauth') return
+
+      if (event.data.connected) {
+        setBanner({ tone: 'success', message: `${event.data.connected} connected successfully.` })
+        refetch()
+      } else if (event.data.error) {
+        setBanner({ tone: 'error', message: `Connection failed: ${event.data.error}` })
+      }
+
+      if (popupRef.current && !popupRef.current.closed) {
+        popupRef.current.close()
+      }
+      popupRef.current = null
+    }
+
+    window.addEventListener('message', handleMessage)
+    return () => window.removeEventListener('message', handleMessage)
+  }, [refetch])
 
   const handleRemove = async () => {
     if (!pendingDelete) return
     await deleteMutation.mutateAsync(pendingDelete.id)
     setPendingDelete(null)
   }
+
+  const openConnectPopup = (platform: string) => {
+    const popup = window.open(
+      accountsApi.connectUrl(platform, true),
+      `socialhub-${platform}-oauth`,
+      'popup=yes,width=640,height=760,resizable=yes,scrollbars=yes',
+    )
+
+    if (!popup) {
+      setBanner({ tone: 'error', message: 'Connection popup was blocked. Please allow popups and try again.' })
+      return
+    }
+
+    popupRef.current = popup
+    popup.focus()
+  }
+
+  const connectorButtonLabel = (key: string) =>
+    key === 'facebook' ? 'Facebook' : key === 'linkedin' ? 'LinkedIn' : 'Reddit'
 
   return (
     <div className={styles.page}>
@@ -77,7 +127,7 @@ export default function ConnectedAccounts() {
         <div>
           <div className={styles.heroEyebrow}>Available now</div>
           <h2 className={styles.heroTitle}>Publishing connectors</h2>
-          <p className={styles.heroText}>Start with live OAuth connectors now. Each connected account is available during publish confirmation on the matching post platform.</p>
+          <p className={styles.heroText}>Start with live OAuth connectors now. Each connected account opens in a separate login window so the app stays in place while users authorize access.</p>
         </div>
       </section>
 
@@ -89,8 +139,8 @@ export default function ConnectedAccounts() {
               <h2 className={styles.connectorTitle}>{connector.title}</h2>
               <p className={styles.connectorText}>{connector.body}</p>
             </div>
-            <Button onClick={() => window.location.assign(accountsApi.connectUrl(connector.key))}>
-              <Link2 size={15} /> Connect {connector.key === 'facebook' ? 'Facebook' : connector.key === 'linkedin' ? 'LinkedIn' : 'Reddit'}
+            <Button onClick={() => openConnectPopup(connector.key)}>
+              <Link2 size={15} /> Connect {connectorButtonLabel(connector.key)}
             </Button>
           </article>
         ))}
@@ -136,7 +186,7 @@ export default function ConnectedAccounts() {
                   )}
                 </div>
                 <div className={styles.actions}>
-                  <Button variant="outline" onClick={() => window.location.assign(accountsApi.connectUrl(account.platform))}>
+                  <Button variant="outline" onClick={() => openConnectPopup(account.platform)}>
                     Reconnect
                   </Button>
                   <Button variant="danger" onClick={() => setPendingDelete(account)}>
