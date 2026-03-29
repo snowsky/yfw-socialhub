@@ -145,3 +145,26 @@
     padding: 22px;
   }
 }
+
+
+.publishSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid rgba(31, 111, 120, 0.12);
+  border-radius: var(--radius-lg);
+  background: rgba(31, 111, 120, 0.05);
+}
+
+.publishSummaryText {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.publishLink {
+  margin-left: 10px;
+  color: var(--accent-strong);
+  font-weight: 700;
+}

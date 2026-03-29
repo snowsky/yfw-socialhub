@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime
-from app.models import Platform, PostStatus
+from app.models import Platform, PostStatus, PublicationStatus
 
 
 class PostBase(BaseModel):
@@ -57,3 +57,42 @@ class StatsResponse(BaseModel):
     by_platform: List[PlatformStat]
     by_status: List[StatusStat]
     recent_posts: List[PostResponse]
+
+
+class OAuthStartResponse(BaseModel):
+    authorization_url: str
+
+
+class ConnectedAccountResponse(BaseModel):
+    id: int
+    owner_key: str
+    platform: Platform
+    account_label: str
+    token_expires_at: Optional[datetime]
+    scopes: List[str]
+    metadata_json: dict
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class PublishPostRequest(BaseModel):
+    connected_account_id: int
+
+
+class PostPublicationResponse(BaseModel):
+    id: int
+    post_id: int
+    connected_account_id: int
+    status: PublicationStatus
+    remote_post_id: Optional[str]
+    remote_url: Optional[str]
+    error_message: Optional[str]
+    request_payload: Optional[dict]
+    response_payload: Optional[dict]
+    published_at: Optional[datetime]
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}

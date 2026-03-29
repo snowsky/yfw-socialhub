@@ -158,3 +158,19 @@ npm run dev
 | DATABASE_URL       | (auto from above)        | Async connection string  |
 | SYNC_DATABASE_URL  | (auto from above)        | Sync connection (Alembic)|
 | VITE_API_URL       | http://localhost:8000    | Backend URL for frontend |
+| APP_BASE_URL       | http://localhost:5173    | Frontend callback target |
+| API_BASE_URL       | http://localhost:8000    | Public backend base URL  |
+| TOKEN_ENCRYPTION_KEY | (required for OAuth)   | Encrypt stored tokens    |
+| REDDIT_CLIENT_ID   | (required for Reddit)    | Reddit app client id     |
+| REDDIT_CLIENT_SECRET | (required for Reddit)  | Reddit app client secret |
+| REDDIT_REDIRECT_URI | http://localhost:8000/api/accounts/reddit/callback | Reddit OAuth callback URI |
+| FACEBOOK_APP_ID    | (required for Facebook)  | Meta app id              |
+| FACEBOOK_APP_SECRET | (required for Facebook) | Meta app secret          |
+| FACEBOOK_REDIRECT_URI | http://localhost:8000/api/accounts/facebook/callback | Facebook OAuth callback URI |
+| FACEBOOK_API_VERSION | v22.0                  | Graph API version        |
+| LINKEDIN_CLIENT_ID  | (required for LinkedIn) | LinkedIn client id       |
+| LINKEDIN_CLIENT_SECRET | (required for LinkedIn) | LinkedIn client secret |
+| LINKEDIN_REDIRECT_URI | http://localhost:8000/api/accounts/linkedin/callback | LinkedIn OAuth callback URI |
+| LINKEDIN_API_VERSION | 202503                | LinkedIn API version header |
+
+For Reddit OAuth, make sure the Reddit app uses the exact same redirect URI as `REDDIT_REDIRECT_URI`. For Facebook Pages, use the exact same URI as `FACEBOOK_REDIRECT_URI` in your Meta app settings. For LinkedIn, use the exact same URI as `LINKEDIN_REDIRECT_URI` and enable both the Share on LinkedIn and Sign In with LinkedIn using OpenID Connect products. If you are using Docker Compose, these values must be present in your root `.env` file so they are passed into the `backend` container.

@@ -1,20 +1,34 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Edit3, Trash2, ExternalLink, Calendar, Clock, StickyNote, Type, Archive, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Edit3, Trash2, ExternalLink, Calendar, Clock, StickyNote, Type, Archive, RotateCcw, Send } from 'lucide-react'
 import { usePost, useDeletePost, useUpdateAnyPost } from '../hooks/usePosts'
+import { useAccounts } from '../hooks/useAccounts'
+import { usePublishPost, usePublications } from '../hooks/usePublish'
 import { PlatformBadge, StatusBadge, Tag } from '../components/ui/Badges'
 import Button from '../components/ui/Button'
 import ConfirmModal from '../components/ui/ConfirmModal'
+import PublishModal from '../components/ui/PublishModal'
 import { format } from 'date-fns'
 import styles from './PostDetail.module.css'
 
 export default function PostDetail() {
   const [archiveModalOpen, setArchiveModalOpen] = useState(false)
+  const [publishModalOpen, setPublishModalOpen] = useState(false)
   const { id } = useParams<{ id: string }>()
+  const postId = Number(id)
   const navigate = useNavigate()
-  const { data: post, isLoading } = usePost(Number(id))
+  const { data: post, isLoading } = usePost(postId)
+  const { data: accounts = [] } = useAccounts()
+  const { data: publications = [] } = usePublications(postId)
   const deleteMutation = useDeletePost()
   const updateMutation = useUpdateAnyPost()
+  const publishMutation = usePublishPost(postId)
+
+  const matchingAccounts = useMemo(
+    () => accounts.filter(account => account.platform === post?.platform),
+    [accounts, post?.platform],
+  )
+  const latestPublication = publications[0]
 
   const handleDelete = async () => {
     if (!post) return
@@ -41,6 +55,11 @@ export default function PostDetail() {
     }
 
     navigate('/posts')
+  }
+
+  const handlePublish = async (accountId: number) => {
+    await publishMutation.mutateAsync(accountId)
+    setPublishModalOpen(false)
   }
 
   if (isLoading) {
@@ -70,6 +89,9 @@ export default function PostDetail() {
           <ArrowLeft size={14} /> Back
         </Button>
         <div className={styles.headerActions}>
+          <Button variant="outline" size="sm" onClick={() => setPublishModalOpen(true)} loading={publishMutation.isPending}>
+            <Send size={13} /> Publish
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setArchiveModalOpen(true)} loading={updateMutation.isPending}>
             {post.status === 'archived' ? <RotateCcw size={13} /> : <Archive size={13} />}
             {post.status === 'archived' ? 'Restore' : 'Archive'}
@@ -98,6 +120,25 @@ export default function PostDetail() {
               Open live link
             </a>
           )}
+
+          <div className={styles.publishSummary}>
+            <div className={styles.sectionLabel}>Publishing</div>
+            <div className={styles.publishSummaryText}>
+              {matchingAccounts.length
+                ? `${matchingAccounts.length} connected ${post.platform} account${matchingAccounts.length === 1 ? '' : 's'} available.`
+                : `No connected ${post.platform} account yet.`}
+            </div>
+            {latestPublication && (
+              <div className={styles.publishSummaryText}>
+                Latest status: <strong>{latestPublication.status}</strong>
+                {latestPublication.remote_url ? (
+                  <a href={latestPublication.remote_url} target="_blank" rel="noopener noreferrer" className={styles.publishLink}>
+                    View remote post
+                  </a>
+                ) : null}
+              </div>
+            )}
+          </div>
         </section>
 
         <section className={styles.contentSection}>
@@ -167,6 +208,15 @@ export default function PostDetail() {
         loading={updateMutation.isPending}
         onCancel={() => setArchiveModalOpen(false)}
         onConfirm={handleArchiveToggle}
+      />
+
+      <PublishModal
+        open={publishModalOpen}
+        post={post}
+        accounts={accounts}
+        loading={publishMutation.isPending}
+        onCancel={() => setPublishModalOpen(false)}
+        onConfirm={handlePublish}
       />
     </div>
   )

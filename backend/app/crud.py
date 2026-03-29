@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, desc
 from sqlalchemy.dialects.postgresql import array
 from typing import Optional, List
-from app.models import Post, Platform, PostStatus
+from app.models import Post, Platform, PostStatus, ConnectedAccount, PostPublication
 from app.schemas import PostCreate, PostUpdate
 
 
@@ -55,6 +55,93 @@ async def update_post(db: AsyncSession, post: Post, post_in: PostUpdate) -> Post
 async def delete_post(db: AsyncSession, post: Post) -> None:
     await db.delete(post)
     await db.commit()
+
+
+async def list_connected_accounts(db: AsyncSession, owner_key: str = 'local-user') -> List[ConnectedAccount]:
+    result = await db.execute(
+        select(ConnectedAccount)
+        .where(ConnectedAccount.owner_key == owner_key)
+        .order_by(ConnectedAccount.platform, ConnectedAccount.account_label)
+    )
+    return result.scalars().all()
+
+
+async def get_connected_account(db: AsyncSession, account_id: int, owner_key: str = 'local-user') -> Optional[ConnectedAccount]:
+    result = await db.execute(
+        select(ConnectedAccount)
+        .where(ConnectedAccount.id == account_id, ConnectedAccount.owner_key == owner_key)
+    )
+    return result.scalar_one_or_none()
+
+
+async def get_connected_account_by_platform(db: AsyncSession, platform: Platform, owner_key: str = 'local-user') -> Optional[ConnectedAccount]:
+    result = await db.execute(
+        select(ConnectedAccount)
+        .where(ConnectedAccount.platform == platform, ConnectedAccount.owner_key == owner_key)
+        .order_by(desc(ConnectedAccount.updated_at))
+    )
+    return result.scalars().first()
+
+
+async def create_connected_account(
+    db: AsyncSession,
+    *,
+    owner_key: str,
+    platform: Platform,
+    account_label: str,
+    access_token_encrypted: str,
+    refresh_token_encrypted: Optional[str],
+    token_expires_at,
+    scopes: List[str],
+    metadata_json: dict,
+) -> ConnectedAccount:
+    existing = await get_connected_account_by_platform(db, platform, owner_key)
+    if existing:
+        existing.account_label = account_label
+        existing.access_token_encrypted = access_token_encrypted
+        existing.refresh_token_encrypted = refresh_token_encrypted
+        existing.token_expires_at = token_expires_at
+        existing.scopes = scopes
+        existing.metadata_json = metadata_json
+        await db.commit()
+        await db.refresh(existing)
+        return existing
+
+    account = ConnectedAccount(
+        owner_key=owner_key,
+        platform=platform,
+        account_label=account_label,
+        access_token_encrypted=access_token_encrypted,
+        refresh_token_encrypted=refresh_token_encrypted,
+        token_expires_at=token_expires_at,
+        scopes=scopes,
+        metadata_json=metadata_json,
+    )
+    db.add(account)
+    await db.commit()
+    await db.refresh(account)
+    return account
+
+
+async def delete_connected_account(db: AsyncSession, account: ConnectedAccount) -> None:
+    await db.delete(account)
+    await db.commit()
+
+
+async def create_post_publication(db: AsyncSession, publication: PostPublication) -> PostPublication:
+    db.add(publication)
+    await db.commit()
+    await db.refresh(publication)
+    return publication
+
+
+async def list_post_publications(db: AsyncSession, post_id: int) -> List[PostPublication]:
+    result = await db.execute(
+        select(PostPublication)
+        .where(PostPublication.post_id == post_id)
+        .order_by(desc(PostPublication.created_at))
+    )
+    return result.scalars().all()
 
 
 async def get_stats(db: AsyncSession) -> dict:

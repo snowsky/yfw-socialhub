@@ -26,6 +26,20 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-socialhub}:${POSTGRES_PASSWORD:-socialhub_pass}@db:5432/${POSTGRES_DB:-socialhub}
       SYNC_DATABASE_URL: postgresql://${POSTGRES_USER:-socialhub}:${POSTGRES_PASSWORD:-socialhub_pass}@db:5432/${POSTGRES_DB:-socialhub}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:5173}
+      API_BASE_URL: ${API_BASE_URL:-http://localhost:8000}
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
+      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID:-}
+      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET:-}
+      REDDIT_REDIRECT_URI: ${REDDIT_REDIRECT_URI:-http://localhost:8000/api/accounts/reddit/callback}
+      FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
+      FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET:-}
+      FACEBOOK_REDIRECT_URI: ${FACEBOOK_REDIRECT_URI:-http://localhost:8000/api/accounts/facebook/callback}
+      FACEBOOK_API_VERSION: ${FACEBOOK_API_VERSION:-v22.0}
+      LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+      LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+      LINKEDIN_REDIRECT_URI: ${LINKEDIN_REDIRECT_URI:-http://localhost:8000/api/accounts/linkedin/callback}
+      LINKEDIN_API_VERSION: ${LINKEDIN_API_VERSION:-202503}
     # ports:
     #   - "8000:8000"
     depends_on:

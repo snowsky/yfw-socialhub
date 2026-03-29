@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { LayoutDashboard, FileText, PlusCircle, Archive } from 'lucide-react'
+import { LayoutDashboard, FileText, PlusCircle, Archive, ShieldCheck } from 'lucide-react'
 import styles from './Sidebar.module.css'
 
 const NAV = [
@@ -7,6 +7,7 @@ const NAV = [
   { to: '/posts', icon: FileText, label: 'All Posts' },
   { to: '/posts/new', icon: PlusCircle, label: 'New Post' },
   { to: '/posts?status=archived', icon: Archive, label: 'Archive' },
+  { to: '/accounts', icon: ShieldCheck, label: 'Connected Accounts' },
 ]
 
 export default function Sidebar() {
@@ -37,7 +38,7 @@ export default function Sidebar() {
           <NavLink
             key={to}
             to={to}
-            end={to === '/' || to === '/posts'}
+            end={to === '/' || to === '/posts' || to === '/accounts'}
             className={({ isActive }) => {
               const itemIsActive =
                 to === '/posts?status=archived'

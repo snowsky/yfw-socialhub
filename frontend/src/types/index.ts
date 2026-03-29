@@ -11,6 +11,7 @@ export type Platform =
   | 'custom'
 
 export type PostStatus = 'draft' | 'scheduled' | 'published' | 'archived'
+export type PublicationStatus = 'pending' | 'publishing' | 'published' | 'failed'
 
 export interface Post {
   id: number
@@ -65,4 +66,31 @@ export interface PostFilters {
   status?: PostStatus
   tag?: string
   search?: string
+}
+
+export interface ConnectedAccount {
+  id: number
+  owner_key: string
+  platform: Platform
+  account_label: string
+  token_expires_at?: string | null
+  scopes: string[]
+  metadata_json: Record<string, unknown>
+  created_at: string
+  updated_at: string
+}
+
+export interface PostPublication {
+  id: number
+  post_id: number
+  connected_account_id: number
+  status: PublicationStatus
+  remote_post_id?: string | null
+  remote_url?: string | null
+  error_message?: string | null
+  request_payload?: Record<string, unknown> | null
+  response_payload?: Record<string, unknown> | null
+  published_at?: string | null
+  created_at: string
+  updated_at: string
 }
