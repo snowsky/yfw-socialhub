@@ -12,6 +12,6 @@ _here = Path(__file__).parent
 if str(_here) not in sys.path:
     sys.path.insert(0, str(_here))
 
-from plugin.api import register_plugin  # noqa: E402
+from .plugin.api import register_plugin  # noqa: E402
 
 __all__ = ["register_plugin"]

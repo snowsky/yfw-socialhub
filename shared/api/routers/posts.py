@@ -2,9 +2,9 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional, List
-from shared.api.database import get_db
-from shared.api.models import Platform, PostStatus, PostPublication, PublicationStatus
-from shared.api.schemas import (
+from ..database import get_db
+from ..models import Platform, PostStatus, PostPublication, PublicationStatus
+from ..schemas import (
     PostCreate,
     PostUpdate,
     PostResponse,
@@ -12,8 +12,8 @@ from shared.api.schemas import (
     PublishPostRequest,
     PostPublicationResponse,
 )
-from shared.api.services.publish_registry import get_publisher
-import shared.api.crud as crud
+from ..services.publish_registry import get_publisher
+from .. import crud as crud
 
 router = APIRouter()
 OWNER_KEY = "local-user"

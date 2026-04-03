@@ -8,12 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from shared.api.database import get_db
-from shared.api.models import Platform
-from shared.api.schemas import ConnectedAccountResponse
-from shared.api.services.publish_registry import get_publisher
-from shared.api.services.token_crypto import encrypt_token
-import shared.api.crud as crud
+from ..database import get_db
+from ..models import Platform
+from ..schemas import ConnectedAccountResponse
+from ..services.publish_registry import get_publisher
+from ..services.token_crypto import encrypt_token
+from .. import crud as crud
 
 router = APIRouter(prefix='/accounts', tags=['accounts'])
 
