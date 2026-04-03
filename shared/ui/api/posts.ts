@@ -1,43 +1,30 @@
-import axios from 'axios'
+import { apiRequest } from '@/lib/api/_base'
 import type { Post, PostCreate, PostUpdate, StatsResponse, PostFilters } from '../types'
 
-const api = axios.create({
-  baseURL: '/api',
-  headers: { 'Content-Type': 'application/json' },
-})
-
 export const postsApi = {
-  list: async (filters: PostFilters = {}): Promise<Post[]> => {
-    const params: Record<string, string> = {}
-    if (filters.platform) params.platform = filters.platform
-    if (filters.status) params.status = filters.status
-    if (filters.tag) params.tag = filters.tag
-    if (filters.search) params.search = filters.search
-    const { data } = await api.get<Post[]>('/posts', { params })
-    return data
+  list: (filters: PostFilters = {}): Promise<Post[]> => {
+    const searchParams = new URLSearchParams()
+    if (filters.platform) searchParams.set('platform', filters.platform)
+    if (filters.status) searchParams.set('status', filters.status)
+    if (filters.tag) searchParams.set('tag', filters.tag)
+    if (filters.search) searchParams.set('search', filters.search)
+    
+    const query = searchParams.toString()
+    return apiRequest(`/socialhub/posts${query ? `?${query}` : ''}`)
   },
 
-  get: async (id: number): Promise<Post> => {
-    const { data } = await api.get<Post>(`/posts/${id}`)
-    return data
-  },
+  get: (id: number): Promise<Post> => 
+    apiRequest(`/socialhub/posts/${id}`),
 
-  create: async (post: PostCreate): Promise<Post> => {
-    const { data } = await api.post<Post>('/posts', post)
-    return data
-  },
+  create: (post: PostCreate): Promise<Post> =>
+    apiRequest('/socialhub/posts', { method: 'POST', body: JSON.stringify(post) }),
 
-  update: async (id: number, post: PostUpdate): Promise<Post> => {
-    const { data } = await api.put<Post>(`/posts/${id}`, post)
-    return data
-  },
+  update: (id: number, post: PostUpdate): Promise<Post> =>
+    apiRequest(`/socialhub/posts/${id}`, { method: 'PUT', body: JSON.stringify(post) }),
 
-  delete: async (id: number): Promise<void> => {
-    await api.delete(`/posts/${id}`)
-  },
+  delete: (id: number): Promise<void> =>
+    apiRequest(`/socialhub/posts/${id}`, { method: 'DELETE' }),
 
-  stats: async (): Promise<StatsResponse> => {
-    const { data } = await api.get<StatsResponse>('/stats')
-    return data
-  },
+  stats: (): Promise<StatsResponse> =>
+    apiRequest('/socialhub/stats'),
 }

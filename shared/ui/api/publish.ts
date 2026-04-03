@@ -1,20 +1,12 @@
-import axios from 'axios'
+import { apiRequest } from '@/lib/api/_base'
 import type { PostPublication } from '../types'
 
-const api = axios.create({
-  baseURL: '/api',
-  headers: { 'Content-Type': 'application/json' },
-})
-
 export const publishApi = {
-  publish: async (postId: number, connectedAccountId: number): Promise<PostPublication> => {
-    const { data } = await api.post<PostPublication>(`/posts/${postId}/publish`, {
-      connected_account_id: connectedAccountId,
-    })
-    return data
-  },
-  list: async (postId: number): Promise<PostPublication[]> => {
-    const { data } = await api.get<PostPublication[]>(`/posts/${postId}/publications`)
-    return data
-  },
+  publish: (postId: number, connectedAccountId: number): Promise<PostPublication> =>
+    apiRequest(`/socialhub/posts/${postId}/publish`, {
+      method: 'POST',
+      body: JSON.stringify({ connected_account_id: connectedAccountId }),
+    }),
+  list: (postId: number): Promise<PostPublication[]> =>
+    apiRequest(`/socialhub/posts/${postId}/publications`),
 }

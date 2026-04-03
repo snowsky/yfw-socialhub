@@ -1,18 +1,10 @@
-import axios from 'axios'
+import { apiRequest } from '@/lib/api/_base'
 import type { ConnectedAccount } from '../types'
 
-const api = axios.create({
-  baseURL: '/api',
-  headers: { 'Content-Type': 'application/json' },
-})
-
 export const accountsApi = {
-  list: async (): Promise<ConnectedAccount[]> => {
-    const { data } = await api.get<ConnectedAccount[]>('/accounts')
-    return data
-  },
-  remove: async (id: number): Promise<void> => {
-    await api.delete(`/accounts/${id}`)
-  },
-  connectUrl: (platform: string, popup = false) => `/api/accounts/${platform}/connect${popup ? '?popup=true' : ''}`,
+  list: (): Promise<ConnectedAccount[]> => 
+    apiRequest('/socialhub/accounts'),
+  remove: (id: number): Promise<void> =>
+    apiRequest(`/socialhub/accounts/${id}`, { method: 'DELETE' }),
+  connectUrl: (platform: string, popup = false) => `/api/v1/socialhub/accounts/${platform}/connect${popup ? '?popup=true' : ''}`,
 }
