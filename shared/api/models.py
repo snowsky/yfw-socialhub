@@ -1,7 +1,7 @@
 from sqlalchemy import Column, String, Text, DateTime, Enum as SAEnum, Integer, ForeignKey, func
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import relationship
-from shared.api.database import Base
+from .database import Base
 import enum
 
 

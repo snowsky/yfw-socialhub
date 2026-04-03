@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime
-from shared.api.models import Platform, PostStatus, PublicationStatus
+from .models import Platform, PostStatus, PublicationStatus
 
 
 class PostBase(BaseModel):
