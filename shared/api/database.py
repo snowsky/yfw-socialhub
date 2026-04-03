@@ -9,8 +9,14 @@ if DATABASE_URL.startswith("postgresql://"):
 engine = create_async_engine(DATABASE_URL, echo=False)
 AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
-class Base(DeclarativeBase):
-    pass
+try:
+    # Try importing the host's Base from the known path
+    from core.models.models_per_tenant import Base
+except ImportError:
+    # Fallback for standalone development
+    from sqlalchemy.orm import DeclarativeBase
+    class Base(DeclarativeBase):
+        pass
 
 async def get_db():
     async with AsyncSessionLocal() as session:
