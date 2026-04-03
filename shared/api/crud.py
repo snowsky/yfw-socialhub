@@ -2,8 +2,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, desc
 from sqlalchemy.dialects.postgresql import array
 from typing import Optional, List
-from app.models import Post, Platform, PostStatus, ConnectedAccount, PostPublication
-from app.schemas import PostCreate, PostUpdate
+from shared.api.models import Post, Platform, PostStatus, ConnectedAccount, PostPublication
+from shared.api.schemas import PostCreate, PostUpdate
 
 
 async def get_posts(

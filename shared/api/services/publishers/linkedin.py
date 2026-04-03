@@ -3,8 +3,8 @@ from urllib.parse import urlencode
 
 import httpx
 
-from app.services.publishers.base import PlatformPublisher, PublishResult
-from app.services.token_crypto import decrypt_token
+from shared.api.services.publishers.base import PlatformPublisher, PublishResult
+from shared.api.services.token_crypto import decrypt_token
 
 
 class LinkedInPublisher(PlatformPublisher):

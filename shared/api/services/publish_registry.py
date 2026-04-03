@@ -1,8 +1,8 @@
-from app.models import Platform
-from app.services.publishers.base import PlatformPublisher
-from app.services.publishers.facebook import FacebookPublisher
-from app.services.publishers.linkedin import LinkedInPublisher
-from app.services.publishers.reddit import RedditPublisher
+from shared.api.models import Platform
+from shared.api.services.publishers.base import PlatformPublisher
+from shared.api.services.publishers.facebook import FacebookPublisher
+from shared.api.services.publishers.linkedin import LinkedInPublisher
+from shared.api.services.publishers.reddit import RedditPublisher
 
 
 def get_publisher(platform: Platform) -> PlatformPublisher:

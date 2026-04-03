@@ -1,0 +1,22 @@
+{
+  "name": "socialhub",
+  "version": "1.0.0",
+  "description": "Cross-platform social media publishing and management",
+  "author": "YourFinanceWORKS",
+  "license": "AGPLv3",
+  "license_tier": "agpl",
+  "database_tables": ["posts", "connected_accounts", "post_publications"],
+  "api_routes": [
+    {
+      "path": "/api/v1/socialhub/posts",
+      "methods": ["GET", "POST"],
+      "description": "List and create social media posts"
+    },
+    {
+      "path": "/api/v1/socialhub/accounts",
+      "methods": ["GET", "POST"],
+      "description": "Manage connected social accounts"
+    }
+  ],
+  "features": ["post_scheduling", "multi_platform_publishing"]
+}
