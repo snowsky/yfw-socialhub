@@ -1,48 +1,80 @@
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+.socialhub-scope *, .socialhub-scope *::before, .socialhub-scope *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-:root {
-  --bg-base: #f4f1ea;
-  --bg-canvas: #efe9df;
-  --bg-surface: rgba(255, 252, 246, 0.82);
-  --bg-elevated: #fffdf8;
-  --bg-hover: #f5efe6;
-  --bg-contrast: #1f2933;
-  --border: rgba(76, 61, 47, 0.12);
-  --border-strong: rgba(76, 61, 47, 0.2);
+.socialhub-scope {
+  --sh-bg-base: #f4f1ea;
+  --sh-bg-canvas: #efe9df;
+  --sh-bg-surface: rgba(255, 252, 246, 0.82);
+  --sh-bg-elevated: #fffdf8;
+  --sh-bg-hover: #f5efe6;
+  --sh-bg-contrast: #1f2933;
+  --sh-border: rgba(76, 61, 47, 0.12);
+  --sh-border-strong: rgba(76, 61, 47, 0.2);
 
-  --text-primary: #1f2933;
-  --text-secondary: #55616f;
-  --text-muted: #7f8a96;
-  --text-inverse: #f8fafc;
+  --sh-text-primary: #1f2933;
+  --sh-text-secondary: #55616f;
+  --sh-text-muted: #7f8a96;
+  --sh-text-inverse: #f8fafc;
 
-  --accent: #1f6f78;
-  --accent-strong: #15525a;
-  --accent-soft: rgba(31, 111, 120, 0.12);
-  --accent-glow: rgba(31, 111, 120, 0.18);
-  --accent-hover: #165861;
+  --sh-accent: #1f6f78;
+  --sh-accent-strong: #15525a;
+  --sh-accent-soft: rgba(31, 111, 120, 0.12);
+  --sh-accent-glow: rgba(31, 111, 120, 0.18);
+  --sh-accent-hover: #165861;
 
-  --success: #2b7a57;
-  --warning: #b7791f;
-  --danger: #c0564a;
+  --sh-success: #2b7a57;
+  --sh-warning: #b7791f;
+  --sh-danger: #c0564a;
 
-  --font-display: 'Instrument Serif', serif;
-  --font-body: 'Manrope', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --sh-font-display: 'Instrument Serif', serif;
+  --sh-font-body: 'Manrope', sans-serif;
+  --sh-font-mono: 'IBM Plex Mono', monospace;
 
-  --radius-sm: 6px;
-  --radius: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 28px;
+  --sh-radius-sm: 6px;
+  --sh-radius: 12px;
+  --sh-radius-lg: 18px;
+  --sh-radius-xl: 28px;
 
-  --shadow-sm: 0 8px 24px rgba(45, 35, 24, 0.06);
-  --shadow: 0 18px 40px rgba(45, 35, 24, 0.08);
-  --shadow-lg: 0 24px 60px rgba(45, 35, 24, 0.12);
+  --sh-shadow-sm: 0 8px 24px rgba(45, 35, 24, 0.06);
+  --sh-shadow: 0 18px 40px rgba(45, 35, 24, 0.08);
+  --sh-shadow-lg: 0 24px 60px rgba(45, 35, 24, 0.12);
 
-  --sidebar-w: 272px;
-  --header-h: 72px;
-}
+  --sh-sidebar-w: 272px;
+  --sh-header-h: 72px;
 
-html, body, #root {
+  /* Re-bind local variables for easier module access */
+  --bg-base: var(--sh-bg-base);
+  --bg-canvas: var(--sh-bg-canvas);
+  --bg-surface: var(--sh-bg-surface);
+  --bg-elevated: var(--sh-bg-elevated);
+  --bg-hover: var(--sh-bg-hover);
+  --bg-contrast: var(--sh-bg-contrast);
+  --border: var(--sh-border);
+  --border-strong: var(--sh-border-strong);
+  --text-primary: var(--sh-text-primary);
+  --text-secondary: var(--sh-text-secondary);
+  --text-muted: var(--sh-text-muted);
+  --text-inverse: var(--sh-text-inverse);
+  --accent: var(--sh-accent);
+  --accent-strong: var(--sh-accent-strong);
+  --accent-soft: var(--sh-accent-soft);
+  --accent-glow: var(--sh-accent-glow);
+  --accent-hover: var(--sh-accent-hover);
+  --success: var(--sh-success);
+  --warning: var(--sh-warning);
+  --danger: var(--sh-danger);
+  --font-display: var(--sh-font-display);
+  --font-body: var(--sh-font-body);
+  --font-mono: var(--sh-font-mono);
+  --radius-sm: var(--sh-radius-sm);
+  --radius: var(--sh-radius);
+  --radius-lg: var(--sh-radius-lg);
+  --radius-xl: var(--sh-radius-xl);
+  --shadow-sm: var(--sh-shadow-sm);
+  --shadow: var(--sh-shadow);
+  --shadow-lg: var(--sh-shadow-lg);
+  --sidebar-w: var(--sh-sidebar-w);
+  --header-h: var(--sh-header-h);
+
   height: 100%;
   font-family: var(--font-body);
   background: var(--bg-base);
@@ -51,9 +83,8 @@ html, body, #root {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
+  isolation: isolate;
 
-body {
   background-image:
     radial-gradient(circle at top left, rgba(31, 111, 120, 0.1), transparent 34%),
     radial-gradient(circle at bottom right, rgba(183, 121, 31, 0.08), transparent 28%),
@@ -61,11 +92,11 @@ body {
   background-attachment: fixed;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(76, 61, 47, 0.3); }
+/* Scrollbar within scope */
+.socialhub-scope ::-webkit-scrollbar { width: 8px; height: 8px; }
+.socialhub-scope ::-webkit-scrollbar-track { background: transparent; }
+.socialhub-scope ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+.socialhub-scope ::-webkit-scrollbar-thumb:hover { background: rgba(76, 61, 47, 0.3); }
 
 /* Animations */
 @keyframes fadeUp {
@@ -88,11 +119,11 @@ body {
   50% { opacity: 0.3; }
 }
 
-.animate-fade-up { animation: fadeUp 0.35s ease both; }
-.animate-fade-in { animation: fadeIn 0.25s ease both; }
+.socialhub-scope .animate-fade-up { animation: fadeUp 0.35s ease both; }
+.socialhub-scope .animate-fade-in { animation: fadeIn 0.25s ease both; }
 
 /* Skeleton */
-.skeleton {
+.socialhub-scope .skeleton {
   background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--bg-hover) 50%, var(--bg-elevated) 75%);
   background-size: 600px 100%;
   animation: shimmer 1.4s infinite linear;
@@ -100,10 +131,10 @@ body {
 }
 
 /* Button base */
-button { cursor: pointer; font-family: var(--font-body); }
+.socialhub-scope button { cursor: pointer; font-family: var(--font-body); }
 
 /* Input base */
-input, textarea, select {
+.socialhub-scope input, .socialhub-scope textarea, .socialhub-scope select {
   font-family: var(--font-body);
   background: rgba(255, 253, 248, 0.88);
   border: 1px solid var(--border);
@@ -116,17 +147,13 @@ input, textarea, select {
   outline: none;
   min-height: 46px;
 }
-input:focus, textarea:focus, select:focus {
+.socialhub-scope input:focus, .socialhub-scope textarea:focus, .socialhub-scope select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-glow);
   background: var(--bg-elevated);
 }
-input::placeholder, textarea::placeholder { color: var(--text-muted); }
-select option { background: var(--bg-elevated); }
+.socialhub-scope input::placeholder, .socialhub-scope textarea::placeholder { color: var(--text-muted); }
+.socialhub-scope select option { background: var(--bg-elevated); }
 
 /* Link reset */
-a { color: inherit; text-decoration: none; }
-
-#root {
-  isolation: isolate;
-}
+.socialhub-scope a { color: inherit; text-decoration: none; }

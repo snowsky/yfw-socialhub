@@ -8,7 +8,7 @@ interface PluginLayoutProps {
 
 export default function PluginLayout({ children }: PluginLayoutProps) {
   return (
-    <div className={styles.layout}>
+    <div className={`${styles.layout} socialhub-scope`}>
       <Sidebar />
       <main className={styles.main}>
         <div className={styles.content}>
