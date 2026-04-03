@@ -12,11 +12,11 @@ PLUGIN_PREFIX = "/api/v1/socialhub"
 
 def register_plugin(app, mcp_registry=None, feature_gate=None):
     """Called by YourFinanceWORKS plugin loader at startup."""
-    app.include_router(posts_router, prefix=f"{PLUGIN_PREFIX}/posts", tags=["socialhub"])
-    app.include_router(accounts_router, prefix=f"{PLUGIN_PREFIX}/accounts", tags=["socialhub"])
+    app.include_router(posts_router, prefix=PLUGIN_PREFIX, tags=["socialhub"])
+    app.include_router(accounts_router, prefix=PLUGIN_PREFIX, tags=["socialhub"])
     
     return {
         "name": "socialhub",
         "version": "1.0.0",
-        "routes": [f"{PLUGIN_PREFIX}/posts", f"{PLUGIN_PREFIX}/accounts"],
+        "routes": [f"{PLUGIN_PREFIX}"],
     }
