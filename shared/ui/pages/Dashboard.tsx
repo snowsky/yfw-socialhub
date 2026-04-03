@@ -23,7 +23,7 @@ export default function Dashboard() {
           <h1 className={styles.title}>Dashboard</h1>
           <p className={styles.subtitle}>A clear snapshot of what is drafted, queued, published, and ready for the next campaign.</p>
         </div>
-        <button className={styles.headerAction} onClick={() => navigate('/posts/new')}>
+        <button className={styles.headerAction} onClick={() => navigate('/socialhub/posts/new')}>
           <Send size={15} />
           Create post
         </button>
@@ -132,7 +132,7 @@ export default function Dashboard() {
               <div className={styles.sectionEyebrow}>Activity</div>
               <h2 className={styles.sectionTitle}>Recent Posts</h2>
             </div>
-            <button className={styles.inlineAction} onClick={() => navigate('/posts')}>
+            <button className={styles.inlineAction} onClick={() => navigate('/socialhub/posts')}>
               View all
             </button>
           </div>
