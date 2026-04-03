@@ -72,7 +72,7 @@ export default function PostList() {
           <h1 className={styles.title}>All Posts</h1>
           <p className={styles.subtitle}>Browse, filter, and maintain your content queue with a cleaner operational view.</p>
         </div>
-        <Button onClick={() => navigate('/posts/new')}>
+        <Button onClick={() => navigate('/socialhub/posts/new')}>
           <Plus size={15} /> New Post
         </Button>
       </header>
@@ -143,7 +143,7 @@ export default function PostList() {
           <div className={styles.emptyIcon}><Sparkles size={24} /></div>
           <div className={styles.emptyText}>No posts found</div>
           <div className={styles.emptySub}>Try adjusting your filters or create a new post</div>
-          <Button onClick={() => navigate('/posts/new')} style={{ marginTop: 16 }}>
+          <Button onClick={() => navigate('/socialhub/posts/new')} style={{ marginTop: 16 }}>
             <Plus size={15} /> New Post
           </Button>
         </div>
@@ -155,7 +155,7 @@ export default function PostList() {
               className={styles.row}
               style={{ animationDelay: `${i * 0.03}s` }}
             >
-              <div className={styles.rowMain} onClick={() => navigate(`/posts/${post.id}`)}>
+              <div className={styles.rowMain} onClick={() => navigate(`/socialhub/posts/${post.id}`)}>
                 <div className={styles.rowTop}>
                   <PlatformBadge platform={post.platform} customName={post.custom_platform} size="sm" />
                   <StatusBadge status={post.status} size="sm" />
@@ -191,7 +191,7 @@ export default function PostList() {
                 >
                   {post.status === 'archived' ? <RotateCcw size={14} /> : <Archive size={14} />}
                 </button>
-                <button className={styles.iconBtn} onClick={() => navigate(`/posts/${post.id}/edit`)} title="Edit">
+                <button className={styles.iconBtn} onClick={() => navigate(`/socialhub/posts/${post.id}/edit`)} title="Edit">
                   <Edit3 size={14} />
                 </button>
                 <button

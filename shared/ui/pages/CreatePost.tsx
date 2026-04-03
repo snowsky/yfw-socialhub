@@ -12,13 +12,13 @@ export default function CreatePost() {
 
   const handleSubmit = async (data: PostCreate) => {
     const post = await createMutation.mutateAsync(data)
-    navigate(`/posts/${post.id}`)
+    navigate(`/socialhub/posts/${post.id}`)
   }
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Button variant="ghost" size="sm" onClick={() => navigate('/posts')}>
+        <Button variant="ghost" size="sm" onClick={() => navigate('/socialhub/posts')}>
           <ArrowLeft size={14} /> Back
         </Button>
         <div>
@@ -30,7 +30,7 @@ export default function CreatePost() {
       <div className={styles.card}>
         <PostForm
           onSubmit={handleSubmit}
-          onCancel={() => navigate('/posts')}
+          onCancel={() => navigate('/socialhub/posts')}
           loading={createMutation.isPending}
         />
       </div>
