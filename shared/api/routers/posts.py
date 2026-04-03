@@ -15,11 +15,11 @@ from ..schemas import (
 from ..services.publish_registry import get_publisher
 from .. import crud as crud
 
-router = APIRouter()
+posts_router = APIRouter(prefix="/posts", tags=["posts"])
 OWNER_KEY = "local-user"
 
 
-@router.get("/posts", response_model=List[PostResponse])
+@posts_router.get("", response_model=List[PostResponse])
 async def list_posts(
     platform: Optional[Platform] = Query(None),
     status: Optional[PostStatus] = Query(None),
@@ -32,12 +32,12 @@ async def list_posts(
     return await crud.get_posts(db, platform=platform, status=status, tag=tag, search=search, skip=skip, limit=limit)
 
 
-@router.post("/posts", response_model=PostResponse, status_code=201)
+@posts_router.post("", response_model=PostResponse, status_code=201)
 async def create_post(post_in: PostCreate, db: AsyncSession = Depends(get_db)):
     return await crud.create_post(db, post_in)
 
 
-@router.get("/posts/{post_id}", response_model=PostResponse)
+@posts_router.get("/{post_id}", response_model=PostResponse)
 async def get_post(post_id: int, db: AsyncSession = Depends(get_db)):
     post = await crud.get_post(db, post_id)
     if not post:
@@ -45,7 +45,7 @@ async def get_post(post_id: int, db: AsyncSession = Depends(get_db)):
     return post
 
 
-@router.put("/posts/{post_id}", response_model=PostResponse)
+@posts_router.put("/{post_id}", response_model=PostResponse)
 async def update_post(post_id: int, post_in: PostUpdate, db: AsyncSession = Depends(get_db)):
     post = await crud.get_post(db, post_id)
     if not post:
@@ -53,7 +53,7 @@ async def update_post(post_id: int, post_in: PostUpdate, db: AsyncSession = Depe
     return await crud.update_post(db, post, post_in)
 
 
-@router.delete("/posts/{post_id}", status_code=204)
+@posts_router.delete("/{post_id}", status_code=204)
 async def delete_post(post_id: int, db: AsyncSession = Depends(get_db)):
     post = await crud.get_post(db, post_id)
     if not post:
@@ -61,7 +61,7 @@ async def delete_post(post_id: int, db: AsyncSession = Depends(get_db)):
     await crud.delete_post(db, post)
 
 
-@router.post("/posts/{post_id}/publish", response_model=PostPublicationResponse)
+@posts_router.post("/{post_id}/publish", response_model=PostPublicationResponse)
 async def publish_post(post_id: int, payload: PublishPostRequest, db: AsyncSession = Depends(get_db)):
     post = await crud.get_post(db, post_id)
     if not post:
@@ -109,7 +109,7 @@ async def publish_post(post_id: int, payload: PublishPostRequest, db: AsyncSessi
         raise HTTPException(status_code=502, detail=f"Publish failed: {exc}")
 
 
-@router.get("/posts/{post_id}/publications", response_model=List[PostPublicationResponse])
+@posts_router.get("/{post_id}/publications", response_model=List[PostPublicationResponse])
 async def get_post_publications(post_id: int, db: AsyncSession = Depends(get_db)):
     post = await crud.get_post(db, post_id)
     if not post:
@@ -117,16 +117,16 @@ async def get_post_publications(post_id: int, db: AsyncSession = Depends(get_db)
     return await crud.list_post_publications(db, post_id)
 
 
-@router.get("/stats", response_model=StatsResponse)
+@posts_router.get("/stats", response_model=StatsResponse)
 async def get_stats(db: AsyncSession = Depends(get_db)):
     return await crud.get_stats(db)
 
 
-@router.get("/platforms")
+@posts_router.get("/platforms")
 async def get_platforms():
     return [p.value for p in Platform]
 
 
-@router.get("/statuses")
+@posts_router.get("/statuses")
 async def get_statuses():
     return [s.value for s in PostStatus]

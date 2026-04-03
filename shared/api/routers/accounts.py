@@ -15,7 +15,7 @@ from ..services.publish_registry import get_publisher
 from ..services.token_crypto import encrypt_token
 from .. import crud as crud
 
-router = APIRouter(prefix='/accounts', tags=['accounts'])
+accounts_router = APIRouter(prefix='/accounts', tags=['accounts'])
 
 OWNER_KEY = 'local-user'
 REDDIT_ME_URL = 'https://oauth.reddit.com/api/v1/me'
