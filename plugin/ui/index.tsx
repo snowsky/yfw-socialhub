@@ -1,5 +1,7 @@
 import React from "react";
 import type { PluginRouteConfig, PluginNavItem } from "@/types/plugin-routes";
+import PluginLayout from "../../shared/ui/components/layout/PluginLayout";
+import "../../shared/ui/index.css";
 
 export const pluginMetadata = {
   name: "socialhub",
@@ -17,45 +19,52 @@ const EditPost = React.lazy(() => import("../../shared/ui/pages/EditPost"));
 const PostDetail = React.lazy(() => import("../../shared/ui/pages/PostDetail"));
 const ConnectedAccounts = React.lazy(() => import("../../shared/ui/pages/ConnectedAccounts"));
 
+// Helper to wrap component with layout
+const withLayout = (Component: React.ComponentType) => (props: any) => (
+  <PluginLayout>
+    <Component {...props} />
+  </PluginLayout>
+);
+
 export const pluginRoutes: PluginRouteConfig[] = [
   {
     path: "/socialhub",
-    component: Dashboard,
+    component: withLayout(Dashboard),
     pluginId: "socialhub",
     pluginName: "Social Hub",
     label: "Dashboard",
   },
   {
     path: "/socialhub/posts",
-    component: PostList,
+    component: withLayout(PostList),
     pluginId: "socialhub",
     pluginName: "Social Hub",
     label: "Posts",
   },
   {
     path: "/socialhub/posts/new",
-    component: CreatePost,
+    component: withLayout(CreatePost),
     pluginId: "socialhub",
     pluginName: "Social Hub",
     label: "Create Post",
   },
   {
     path: "/socialhub/posts/:id/edit",
-    component: EditPost,
+    component: withLayout(EditPost),
     pluginId: "socialhub",
     pluginName: "Social Hub",
     label: "Edit Post",
   },
   {
     path: "/socialhub/posts/:id",
-    component: PostDetail,
+    component: withLayout(PostDetail),
     pluginId: "socialhub",
     pluginName: "Social Hub",
     label: "Post Detail",
   },
   {
     path: "/socialhub/accounts",
-    component: ConnectedAccounts,
+    component: withLayout(ConnectedAccounts),
     pluginId: "socialhub",
     pluginName: "Social Hub",
     label: "Accounts",
