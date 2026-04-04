@@ -38,12 +38,12 @@ export default function Sidebar() {
           <NavLink
             key={to}
             to={to}
-            end={to === '/' || to === '/posts' || to === '/accounts'}
+            end={to === '/socialhub' || to === '/socialhub/posts' || to === '/socialhub/accounts'}
             className={({ isActive }) => {
               const itemIsActive =
-                to === '/posts?status=archived'
+                to === '/socialhub/posts?status=archived'
                   ? isArchive
-                  : to === '/posts'
+                  : to === '/socialhub/posts'
                     ? isActive && !isArchive
                     : isActive
 
