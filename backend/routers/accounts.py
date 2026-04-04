@@ -8,12 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
-from ..database import get_db
-from ..models import Platform
-from ..schemas import ConnectedAccountResponse
-from ..services.publish_registry import get_publisher
-from ..services.token_crypto import encrypt_token
-from .. import crud as crud
+from database import get_db
+from models import Platform
+from schemas import ConnectedAccountResponse
+from services.publish_registry import get_publisher
+from services.token_crypto import encrypt_token
+import crud as crud
 
 accounts_router = APIRouter(prefix='/accounts', tags=['accounts'])
 router = accounts_router  # alias used by route decorators below

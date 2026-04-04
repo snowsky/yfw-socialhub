@@ -2,9 +2,9 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import Optional, List
-from ..database import get_db
-from ..models import Platform, PostStatus, PostPublication, PublicationStatus
-from ..schemas import (
+from database import get_db
+from models import Platform, PostStatus, PostPublication, PublicationStatus
+from schemas import (
     PostCreate,
     PostUpdate,
     PostResponse,
@@ -12,8 +12,8 @@ from ..schemas import (
     PublishPostRequest,
     PostPublicationResponse,
 )
-from ..services.publish_registry import get_publisher
-from .. import crud as crud
+from services.publish_registry import get_publisher
+import crud as crud
 
 posts_router = APIRouter(tags=["posts"])
 OWNER_KEY = "local-user"

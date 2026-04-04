@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 import httpx
 
 from .base import PlatformPublisher, PublishResult
-from ..token_crypto import decrypt_token
+from services.token_crypto import decrypt_token
 
 
 class FacebookPublisher(PlatformPublisher):
