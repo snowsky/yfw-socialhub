@@ -66,3 +66,8 @@ npm run dev
 | LINKEDIN_CLIENT_ID | (optional)               | LinkedIn client id       |
 
 See `.env.example` for a full list of OAuth variables.
+
+## Standalone URL
+
+Once the Docker environment is running, access the standalone SocialHub interface at:
+[http://localhost:3001/socialhub](http://localhost:3001/socialhub)

@@ -34,7 +34,7 @@ export default function PostDetail() {
     if (!post) return
     if (!confirm(`Delete "${post.title}"?`)) return
     await deleteMutation.mutateAsync(post.id)
-    navigate('/socialhub/posts')
+    navigate('/posts')
   }
 
   const handleArchiveToggle = async () => {
@@ -50,11 +50,11 @@ export default function PostDetail() {
     setArchiveModalOpen(false)
 
     if (nextStatus === 'archived') {
-      navigate('/socialhub/posts?status=archived')
+      navigate('/posts?status=archived')
       return
     }
 
-    navigate('/socialhub/posts')
+    navigate('/posts')
   }
 
   const handlePublish = async (accountId: number) => {
@@ -75,7 +75,7 @@ export default function PostDetail() {
     return (
       <div className={styles.page}>
         <div className={styles.notFound}>Post not found</div>
-        <Button variant="ghost" onClick={() => navigate('/socialhub/posts')}>
+        <Button variant="ghost" onClick={() => navigate('/posts')}>
           <ArrowLeft size={14} /> Back to Posts
         </Button>
       </div>
@@ -85,7 +85,7 @@ export default function PostDetail() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Button variant="ghost" size="sm" onClick={() => navigate('/socialhub/posts')}>
+        <Button variant="ghost" size="sm" onClick={() => navigate('/posts')}>
           <ArrowLeft size={14} /> Back
         </Button>
         <div className={styles.headerActions}>
@@ -96,7 +96,7 @@ export default function PostDetail() {
             {post.status === 'archived' ? <RotateCcw size={13} /> : <Archive size={13} />}
             {post.status === 'archived' ? 'Restore' : 'Archive'}
           </Button>
-          <Button variant="outline" size="sm" onClick={() => navigate(`/socialhub/posts/${post.id}/edit`)}>
+          <Button variant="outline" size="sm" onClick={() => navigate(`/posts/${post.id}/edit`)}>
             <Edit3 size={13} /> Edit
           </Button>
           <Button variant="danger" size="sm" onClick={handleDelete} loading={deleteMutation.isPending}>

@@ -23,7 +23,7 @@ export default function Dashboard() {
           <h1 className={styles.title}>Dashboard</h1>
           <p className={styles.subtitle}>A clear snapshot of what is drafted, queued, published, and ready for the next campaign.</p>
         </div>
-        <button className={styles.headerAction} onClick={() => navigate('/socialhub/posts/new')}>
+        <button className={styles.headerAction} onClick={() => navigate('/posts/new')}>
           <Send size={15} />
           Create post
         </button>
@@ -70,7 +70,7 @@ export default function Dashboard() {
                 key={status}
                 className={styles.statCard}
                 style={{ borderColor: cfg.border, cursor: 'pointer' }}
-                onClick={() => navigate(`/socialhub/posts?status=${status}`)}
+                onClick={() => navigate(`/posts?status=${status}`)}
               >
                 <div className={styles.statCountRow}>
                   <div className={styles.statCount} style={{ color: cfg.color }}>{count}</div>
@@ -100,7 +100,7 @@ export default function Dashboard() {
                 key={platform}
                 className={styles.platformCard}
                 style={{ borderColor: cfg.border, cursor: 'pointer' }}
-                onClick={() => navigate(`/socialhub/posts?platform=${platform}`)}
+                onClick={() => navigate(`/posts?platform=${platform}`)}
               >
                 <div className={styles.platformIcon} style={{ color: cfg.color }}>{cfg.icon}</div>
                 <div className={styles.platformInfo}>
@@ -132,7 +132,7 @@ export default function Dashboard() {
               <div className={styles.sectionEyebrow}>Activity</div>
               <h2 className={styles.sectionTitle}>Recent Posts</h2>
             </div>
-            <button className={styles.inlineAction} onClick={() => navigate('/socialhub/posts')}>
+            <button className={styles.inlineAction} onClick={() => navigate('/posts')}>
               View all
             </button>
           </div>
@@ -141,7 +141,7 @@ export default function Dashboard() {
               <div
                 key={post.id}
                 className={styles.recentItem}
-                onClick={() => navigate(`/socialhub/posts/${post.id}`)}
+                onClick={() => navigate(`/posts/${post.id}`)}
               >
                 <div className={styles.recentLeft}>
                   <PlatformBadge platform={post.platform} customName={post.custom_platform} size="sm" />
