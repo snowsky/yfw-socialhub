@@ -1,8 +1,7 @@
 """
-Self-contained database setup for yfw-socialhub.
+Database setup for yfw-socialhub.
 
-Works in both plugin and standalone mode. Configure via the
-SOCIALHUB_DATABASE_URL environment variable (defaults to SQLite).
+Configure via the SOCIALHUB_DATABASE_URL environment variable (defaults to SQLite).
 """
 from __future__ import annotations
 
@@ -43,10 +42,7 @@ def create_tables():
     """Create all socialhub tables. Call once at startup."""
     _init_engine()
     # Import models so they register with Base
-    try:
-        from .models import Base as _models_base  # noqa: F401
-    except (ImportError, ValueError):
-        import shared.api.models  # noqa: F401
+    from models import Base as _models_base  # noqa: F401
     
     Base.metadata.create_all(bind=_engine)
 

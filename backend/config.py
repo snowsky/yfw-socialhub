@@ -1,5 +1,5 @@
 """
-Standalone configuration via environment variables.
+SocialHub configuration via environment variables.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     secret_key: str = "change-me-in-production"
     socialhub_database_url: str = "sqlite:///./socialhub_db/socialhub.db"
     socialhub_api_key: str = ""  # If set, all requests must provide this in X-API-Key
-    api_port: int = 8001
+    api_port: int = 8000
     cors_origins: list[str] = ["*"]
 
     model_config = {"env_file": ".env", "extra": "ignore"}

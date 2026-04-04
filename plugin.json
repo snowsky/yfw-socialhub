@@ -5,7 +5,12 @@
   "author": "YourFinanceWORKS",
   "license": "AGPLv3",
   "license_tier": "agpl",
+  "mode": "sidecar",
+  "service_name": "plugin_socialhub",
+  "api_prefix": "/api/v1/socialhub",
+  "ui_entry": "frontend/src/plugin.tsx",
   "database_tables": ["posts", "connected_accounts", "post_publications"],
+  "permitted_core_tables": [],
   "api_routes": [
     {
       "path": "/api/v1/socialhub/posts",

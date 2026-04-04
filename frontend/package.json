@@ -4,10 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite standalone/ui",
-    "build": "tsc -b && vite build standalone/ui",
-    "preview": "vite preview standalone/ui",
-    "lint": "ruff check ."
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.56.2",

@@ -1,7 +1,7 @@
 import React from "react";
 import type { PluginRouteConfig, PluginNavItem } from "@/types/plugin-routes";
-import PluginLayout from "../../shared/ui/components/layout/PluginLayout";
-import "../../shared/ui/index.css";
+import PluginLayout from "./components/layout/PluginLayout";
+import "./index.css";
 
 export const pluginMetadata = {
   name: "socialhub",
@@ -11,13 +11,13 @@ export const pluginMetadata = {
   description: "Cross-platform social media management",
 };
 
-// Lazy-load from shared pages
-const Dashboard = React.lazy(() => import("../../shared/ui/pages/Dashboard"));
-const PostList = React.lazy(() => import("../../shared/ui/pages/PostList"));
-const CreatePost = React.lazy(() => import("../../shared/ui/pages/CreatePost"));
-const EditPost = React.lazy(() => import("../../shared/ui/pages/EditPost"));
-const PostDetail = React.lazy(() => import("../../shared/ui/pages/PostDetail"));
-const ConnectedAccounts = React.lazy(() => import("../../shared/ui/pages/ConnectedAccounts"));
+// Lazy-load pages
+const Dashboard = React.lazy(() => import("./pages/Dashboard"));
+const PostList = React.lazy(() => import("./pages/PostList"));
+const CreatePost = React.lazy(() => import("./pages/CreatePost"));
+const EditPost = React.lazy(() => import("./pages/EditPost"));
+const PostDetail = React.lazy(() => import("./pages/PostDetail"));
+const ConnectedAccounts = React.lazy(() => import("./pages/ConnectedAccounts"));
 
 // Helper to wrap component with layout
 const withLayout = (Component: React.ComponentType) => (props: any) => (
