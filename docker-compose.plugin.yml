@@ -1,8 +1,11 @@
 # Sidecar plugin mode — attach SocialHub to a running YFW main app.
 #
-# Usage:
-#   docker-compose -f /path/to/invoice_app/docker-compose.yml \
-#                  -f /path/to/yfw-socialhub/docker-compose.plugin.yml up
+# Usage (run from the invoice_app/ directory):
+#   docker-compose -f docker-compose.yml \
+#                  -f yfw-socialhub/docker-compose.plugin.yml up
+#
+# NOTE: build.context paths are relative to invoice_app/ (the first -f file's
+# directory), not to this file's location. Do NOT run this file standalone.
 #
 # Required env vars (add to invoice_app/.env):
 #   SECRET_KEY          — already set in main app; forwarded as YFW_SECRET_KEY
@@ -14,7 +17,7 @@
 services:
   plugin_socialhub:
     build:
-      context: ./backend
+      context: ./yfw-socialhub/backend
       dockerfile: Dockerfile
     container_name: plugin_socialhub
     restart: unless-stopped
@@ -50,7 +53,7 @@ services:
 
   plugin_socialhub_ui:
     build:
-      context: ./frontend
+      context: ./yfw-socialhub/frontend
       dockerfile: Dockerfile
     container_name: plugin_socialhub_ui
     restart: unless-stopped
