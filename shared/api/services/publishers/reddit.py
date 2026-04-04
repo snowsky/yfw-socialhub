@@ -17,7 +17,7 @@ class RedditPublisher(PlatformPublisher):
         self.client_secret = os.getenv("REDDIT_CLIENT_SECRET", "")
         self.redirect_uri = os.getenv("REDDIT_REDIRECT_URI", "")
 
-    async def get_authorization_url(self, state: str) -> str:
+    def get_authorization_url(self, state: str) -> str:
         query = urlencode(
             {
                 "client_id": self.client_id,
@@ -30,9 +30,9 @@ class RedditPublisher(PlatformPublisher):
         )
         return f"{self.authorize_url}?{query}"
 
-    async def exchange_code(self, code: str) -> dict[str, str | int | None]:
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            response = await client.post(
+    def exchange_code(self, code: str) -> dict[str, str | int | None]:
+        with httpx.Client(timeout=20.0) as client:
+            response = client.post(
                 self.token_url,
                 data={
                     "grant_type": "authorization_code",
@@ -45,9 +45,9 @@ class RedditPublisher(PlatformPublisher):
             response.raise_for_status()
             return response.json()
 
-    async def refresh_token(self, refresh_token: str) -> dict[str, str | int | None]:
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            response = await client.post(
+    def refresh_token(self, refresh_token: str) -> dict[str, str | int | None]:
+        with httpx.Client(timeout=20.0) as client:
+            response = client.post(
                 self.token_url,
                 data={
                     "grant_type": "refresh_token",
@@ -59,7 +59,7 @@ class RedditPublisher(PlatformPublisher):
             response.raise_for_status()
             return response.json()
 
-    async def validate_post(self, post: object) -> list[str]:
+    def validate_post(self, post: object) -> list[str]:
         errors: list[str] = []
         title = getattr(post, "title", "")
         content = getattr(post, "content", "")
@@ -73,7 +73,7 @@ class RedditPublisher(PlatformPublisher):
 
         return errors
 
-    async def publish(self, post: object, account: object) -> PublishResult:
+    def publish(self, post: object, account: object) -> PublishResult:
         token = decrypt_token(getattr(account, "access_token_encrypted"))
         subreddit = getattr(post, "custom_platform", None) or "test"
         payload = {
@@ -85,8 +85,8 @@ class RedditPublisher(PlatformPublisher):
             "api_type": "json",
         }
 
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            response = await client.post(
+        with httpx.Client(timeout=20.0) as client:
+            response = client.post(
                 f"{self.api_base_url}/api/submit",
                 data=payload,
                 headers={

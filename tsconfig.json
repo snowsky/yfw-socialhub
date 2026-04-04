@@ -14,8 +14,11 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
+    "types": ["node"],
     "baseUrl": ".",
     "paths": {
+      "@/lib/api/_base": ["standalone/ui/mock_api.ts"],
+      "@/types/plugin-routes": ["standalone/ui/plugin-types.d.ts"],
       "@/*": ["shared/ui/*"]
     }
   },

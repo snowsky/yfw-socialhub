@@ -18,7 +18,7 @@ class FacebookPublisher(PlatformPublisher):
         self.token_url = f"https://graph.facebook.com/{self.api_version}/oauth/access_token"
         self.api_base_url = f"https://graph.facebook.com/{self.api_version}"
 
-    async def get_authorization_url(self, state: str) -> str:
+    def get_authorization_url(self, state: str) -> str:
         query = urlencode(
             {
                 "client_id": self.client_id,
@@ -30,9 +30,9 @@ class FacebookPublisher(PlatformPublisher):
         )
         return f"{self.authorize_url}?{query}"
 
-    async def exchange_code(self, code: str) -> dict[str, str | int | None]:
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            response = await client.get(
+    def exchange_code(self, code: str) -> dict[str, str | int | None]:
+        with httpx.Client(timeout=20.0) as client:
+            response = client.get(
                 self.token_url,
                 params={
                     "client_id": self.client_id,
@@ -44,17 +44,17 @@ class FacebookPublisher(PlatformPublisher):
             response.raise_for_status()
             return response.json()
 
-    async def refresh_token(self, refresh_token: str) -> dict[str, str | int | None]:
+    def refresh_token(self, refresh_token: str) -> dict[str, str | int | None]:
         return {"access_token": refresh_token}
 
-    async def validate_post(self, post: object) -> list[str]:
+    def validate_post(self, post: object) -> list[str]:
         errors: list[str] = []
         content = getattr(post, "content", "")
         if not content:
             errors.append("Facebook Page posts require content.")
         return errors
 
-    async def publish(self, post: object, account: object) -> PublishResult:
+    def publish(self, post: object, account: object) -> PublishResult:
         token = decrypt_token(getattr(account, "access_token_encrypted"))
         metadata = getattr(account, "metadata_json", {}) or {}
         page_id = metadata.get("facebook_page_id")
@@ -67,8 +67,8 @@ class FacebookPublisher(PlatformPublisher):
             "access_token": token,
         }
 
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            response = await client.post(f"{self.api_base_url}/{page_id}/feed", data=payload)
+        with httpx.Client(timeout=20.0) as client:
+            response = client.post(f"{self.api_base_url}/{page_id}/feed", data=payload)
             response.raise_for_status()
             response_payload = response.json()
 

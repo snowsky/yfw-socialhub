@@ -6,7 +6,7 @@ import secrets
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import Platform
@@ -60,26 +60,26 @@ def popup_response(frontend_url: str, *, connected: str | None = None, error: st
 
 
 @router.get('', response_model=list[ConnectedAccountResponse])
-async def list_accounts(db: AsyncSession = Depends(get_db)):
-    return await crud.list_connected_accounts(db, OWNER_KEY)
+def list_accounts(db: Session = Depends(get_db)):
+    return crud.list_connected_accounts(db, OWNER_KEY)
 
 
 @router.get('/{platform}/connect')
-async def connect_account(platform: Platform, popup: bool = Query(False)):
+def connect_account(platform: Platform, popup: bool = Query(False)):
     publisher = get_publisher(platform)
     token = secrets.token_urlsafe(24)
     state = f'popup:{token}' if popup else token
-    authorization_url = await publisher.get_authorization_url(state)
+    authorization_url = publisher.get_authorization_url(state)
     return RedirectResponse(url=authorization_url, status_code=302)
 
 
 @router.get('/{platform}/callback')
-async def oauth_callback(
+def oauth_callback(
     platform: Platform,
     code: str | None = Query(None),
     error: str | None = Query(None),
     state: str | None = Query(None),
-    db: AsyncSession = Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     frontend_url = os.getenv('APP_BASE_URL', 'http://localhost:5173')
     popup = is_popup_state(state)
@@ -94,7 +94,8 @@ async def oauth_callback(
     publisher = get_publisher(platform)
 
     try:
-        token_data = await publisher.exchange_code(code)
+        # These are now sync calls
+        token_data = publisher.exchange_code(code)
 
         access_token = token_data.get('access_token')
         if not access_token:
@@ -112,9 +113,9 @@ async def oauth_callback(
         metadata_json = {}
         stored_access_token = access_token
 
-        if platform == Platform.REDDIT:
-            async with httpx.AsyncClient(timeout=20.0) as client:
-                me_response = await client.get(
+        with httpx.Client(timeout=20.0) as client:
+            if platform == Platform.REDDIT:
+                me_response = client.get(
                     REDDIT_ME_URL,
                     headers={
                         'Authorization': f'Bearer {access_token}',
@@ -129,9 +130,8 @@ async def oauth_callback(
                     'oauth_scope': scopes,
                 }
 
-        if platform == Platform.FACEBOOK:
-            async with httpx.AsyncClient(timeout=20.0) as client:
-                me_response = await client.get(
+            if platform == Platform.FACEBOOK:
+                me_response = client.get(
                     FACEBOOK_ME_URL,
                     params={
                         'fields': 'id,name',
@@ -141,7 +141,7 @@ async def oauth_callback(
                 me_response.raise_for_status()
                 me_data = me_response.json()
 
-                pages_response = await client.get(
+                pages_response = client.get(
                     FACEBOOK_PAGES_URL,
                     params={
                         'fields': 'id,name,access_token,tasks',
@@ -151,37 +151,36 @@ async def oauth_callback(
                 pages_response.raise_for_status()
                 pages_data = pages_response.json().get('data', [])
 
-            eligible_pages = [
-                page for page in pages_data
-                if 'CREATE_CONTENT' in (page.get('tasks') or []) or 'MODERATE' in (page.get('tasks') or [])
-            ]
-            if not eligible_pages:
-                if popup:
-                    return popup_response(frontend_url, error='no_facebook_pages_found')
-                return RedirectResponse(url=f'{frontend_url}/accounts?error=no_facebook_pages_found', status_code=302)
+                eligible_pages = [
+                    page for page in pages_data
+                    if 'CREATE_CONTENT' in (page.get('tasks') or []) or 'MODERATE' in (page.get('tasks') or [])
+                ]
+                if not eligible_pages:
+                    if popup:
+                        return popup_response(frontend_url, error='no_facebook_pages_found')
+                    return RedirectResponse(url=f'{frontend_url}/accounts?error=no_facebook_pages_found', status_code=302)
 
-            selected_page = eligible_pages[0]
-            page_access_token = selected_page.get('access_token')
-            if not page_access_token:
-                if popup:
-                    return popup_response(frontend_url, error='facebook_page_token_missing')
-                return RedirectResponse(url=f'{frontend_url}/accounts?error=facebook_page_token_missing', status_code=302)
+                selected_page = eligible_pages[0]
+                page_access_token = selected_page.get('access_token')
+                if not page_access_token:
+                    if popup:
+                        return popup_response(frontend_url, error='facebook_page_token_missing')
+                    return RedirectResponse(url=f'{frontend_url}/accounts?error=facebook_page_token_missing', status_code=302)
 
-            account_label = selected_page.get('name') or 'Facebook Page'
-            metadata_json = {
-                'facebook_user_id': me_data.get('id'),
-                'facebook_user_name': me_data.get('name'),
-                'facebook_page_id': selected_page.get('id'),
-                'facebook_page_name': selected_page.get('name'),
-                'facebook_page_tasks': selected_page.get('tasks', []),
-                'oauth_scope': scopes,
-            }
-            stored_access_token = page_access_token
-            refresh_token = None
+                account_label = selected_page.get('name') or 'Facebook Page'
+                metadata_json = {
+                    'facebook_user_id': me_data.get('id'),
+                    'facebook_user_name': me_data.get('name'),
+                    'facebook_page_id': selected_page.get('id'),
+                    'facebook_page_name': selected_page.get('name'),
+                    'facebook_page_tasks': selected_page.get('tasks', []),
+                    'oauth_scope': scopes,
+                }
+                stored_access_token = page_access_token
+                refresh_token = None
 
-        if platform == Platform.LINKEDIN:
-            async with httpx.AsyncClient(timeout=20.0) as client:
-                userinfo_response = await client.get(
+            if platform == Platform.LINKEDIN:
+                userinfo_response = client.get(
                     LINKEDIN_USERINFO_URL,
                     headers={
                         'Authorization': f'Bearer {access_token}',
@@ -190,24 +189,24 @@ async def oauth_callback(
                 userinfo_response.raise_for_status()
                 userinfo = userinfo_response.json()
 
-            member_id = userinfo.get('sub')
-            if not member_id:
-                if popup:
-                    return popup_response(frontend_url, error='linkedin_member_id_missing')
-                return RedirectResponse(url=f'{frontend_url}/accounts?error=linkedin_member_id_missing', status_code=302)
+                member_id = userinfo.get('sub')
+                if not member_id:
+                    if popup:
+                        return popup_response(frontend_url, error='linkedin_member_id_missing')
+                    return RedirectResponse(url=f'{frontend_url}/accounts?error=linkedin_member_id_missing', status_code=302)
 
-            account_label = userinfo.get('name') or 'LinkedIn member'
-            metadata_json = {
-                'linkedin_member_id': member_id,
-                'linkedin_name': userinfo.get('name'),
-                'linkedin_given_name': userinfo.get('given_name'),
-                'linkedin_family_name': userinfo.get('family_name'),
-                'linkedin_picture': userinfo.get('picture'),
-                'linkedin_email': userinfo.get('email'),
-                'oauth_scope': scopes,
-            }
+                account_label = userinfo.get('name') or 'LinkedIn member'
+                metadata_json = {
+                    'linkedin_member_id': member_id,
+                    'linkedin_name': userinfo.get('name'),
+                    'linkedin_given_name': userinfo.get('given_name'),
+                    'linkedin_family_name': userinfo.get('family_name'),
+                    'linkedin_picture': userinfo.get('picture'),
+                    'linkedin_email': userinfo.get('email'),
+                    'oauth_scope': scopes,
+                }
 
-        await crud.create_connected_account(
+        crud.create_connected_account(
             db,
             owner_key=OWNER_KEY,
             platform=platform,
@@ -221,6 +220,8 @@ async def oauth_callback(
     except HTTPException:
         raise
     except Exception:
+        import traceback
+        traceback.print_exc()
         error_code = f'{platform.value}_oauth_failed'
         if popup:
             return popup_response(frontend_url, error=error_code)
@@ -232,8 +233,8 @@ async def oauth_callback(
 
 
 @router.delete('/{account_id}', status_code=204)
-async def remove_account(account_id: int, db: AsyncSession = Depends(get_db)):
-    account = await crud.get_connected_account(db, account_id, OWNER_KEY)
+def remove_account(account_id: int, db: Session = Depends(get_db)):
+    account = crud.get_connected_account(db, account_id, OWNER_KEY)
     if not account:
         raise HTTPException(status_code=404, detail='Connected account not found')
-    await crud.delete_connected_account(db, account)
+    crud.delete_connected_account(db, account)

@@ -1,5 +1,4 @@
-from sqlalchemy import Column, String, Text, DateTime, Enum as SAEnum, Integer, ForeignKey, func
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy import Column, String, Text, DateTime, Enum as SAEnum, Integer, ForeignKey, func, JSON
 from sqlalchemy.orm import relationship
 from .database import Base
 import enum
@@ -41,7 +40,7 @@ class Post(Base):
     platform = Column(SAEnum(Platform, values_callable=lambda x: [e.value for e in x]), nullable=False, index=True)
     custom_platform = Column(String(100), nullable=True)
     status = Column(SAEnum(PostStatus, values_callable=lambda x: [e.value for e in x]), nullable=False, default=PostStatus.DRAFT, index=True)
-    tags = Column(ARRAY(String), nullable=False, default=list)
+    tags = Column(JSON, nullable=False, default=list)
     url = Column(String(2000), nullable=True)
     notes = Column(Text, nullable=True)
     scheduled_at = Column(DateTime(timezone=True), nullable=True, index=True)
@@ -61,8 +60,8 @@ class ConnectedAccount(Base):
     access_token_encrypted = Column(Text, nullable=False)
     refresh_token_encrypted = Column(Text, nullable=True)
     token_expires_at = Column(DateTime(timezone=True), nullable=True)
-    scopes = Column(ARRAY(String), nullable=False, default=list)
-    metadata_json = Column(JSONB, nullable=False, default=dict)
+    scopes = Column(JSON, nullable=False, default=list)
+    metadata_json = Column(JSON, nullable=False, default=dict)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     publications = relationship("PostPublication", back_populates="connected_account", cascade="all, delete-orphan")
@@ -83,8 +82,8 @@ class PostPublication(Base):
     remote_post_id = Column(String(255), nullable=True)
     remote_url = Column(String(2000), nullable=True)
     error_message = Column(Text, nullable=True)
-    request_payload = Column(JSONB, nullable=True)
-    response_payload = Column(JSONB, nullable=True)
+    request_payload = Column(JSON, nullable=True)
+    response_payload = Column(JSON, nullable=True)
     published_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)

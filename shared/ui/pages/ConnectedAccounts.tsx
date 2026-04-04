@@ -181,7 +181,7 @@ export default function ConnectedAccounts() {
                 <div className={styles.accountMeta}>
                   <span>Scopes: {account.scopes.length ? account.scopes.join(', ') : 'Not reported'}</span>
                   <span>{account.token_expires_at ? `Expires ${new Date(account.token_expires_at).toLocaleString()}` : 'No expiry provided'}</span>
-                  {account.metadata_json.facebook_page_id && (
+                  {!!account.metadata_json.facebook_page_id && (
                     <span>Page ID: {String(account.metadata_json.facebook_page_id)}</span>
                   )}
                 </div>

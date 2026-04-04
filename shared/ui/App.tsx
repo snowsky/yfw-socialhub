@@ -10,7 +10,7 @@ import styles from './App.module.css'
 
 export default function App() {
   return (
-    <div className={styles.layout}>
+    <div className={`${styles.layout} socialhub-scope`}>
       <Sidebar />
       <main className={styles.main}>
         <div className={styles.content}>
