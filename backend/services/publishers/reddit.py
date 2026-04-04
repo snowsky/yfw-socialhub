@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 
 import httpx
 
-from .base import PlatformPublisher, PublishResult
+from services.publishers.base import PlatformPublisher, PublishResult
 from services.token_crypto import decrypt_token
 
 

@@ -2,8 +2,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select, func, desc, or_
 from sqlalchemy.dialects.postgresql import array
 from typing import Optional, List
-from .models import Post, Platform, PostStatus, ConnectedAccount, PostPublication
-from .schemas import PostCreate, PostUpdate
+from models import Post, Platform, PostStatus, ConnectedAccount, PostPublication
+from schemas import PostCreate, PostUpdate
 
 
 def get_posts(
