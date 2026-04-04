@@ -57,6 +57,8 @@ services:
       dockerfile: Dockerfile
     container_name: plugin_socialhub_ui
     restart: unless-stopped
+    environment:
+      BACKEND_HOST: plugin_socialhub
     networks:
       - invoice_app_network
 
