@@ -15,12 +15,12 @@ export default function App() {
       <main className={styles.main}>
         <div className={styles.content}>
           <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/posts" element={<PostList />} />
-            <Route path="/posts/new" element={<CreatePost />} />
-            <Route path="/posts/:id" element={<PostDetail />} />
-            <Route path="/posts/:id/edit" element={<EditPost />} />
-            <Route path="/accounts" element={<ConnectedAccounts />} />
+            <Route path="/socialhub" element={<Dashboard />} />
+            <Route path="/socialhub/posts" element={<PostList />} />
+            <Route path="/socialhub/posts/new" element={<CreatePost />} />
+            <Route path="/socialhub/posts/:id" element={<PostDetail />} />
+            <Route path="/socialhub/posts/:id/edit" element={<EditPost />} />
+            <Route path="/socialhub/accounts" element={<ConnectedAccounts />} />
           </Routes>
         </div>
       </main>

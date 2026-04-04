@@ -3,16 +3,16 @@ import { LayoutDashboard, FileText, PlusCircle, Archive, ShieldCheck } from 'luc
 import styles from './Sidebar.module.css'
 
 const NAV = [
-  { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/posts', icon: FileText, label: 'All Posts' },
-  { to: '/posts/new', icon: PlusCircle, label: 'New Post' },
-  { to: '/posts?status=archived', icon: Archive, label: 'Archive' },
-  { to: '/accounts', icon: ShieldCheck, label: 'Connected Accounts' },
+  { to: '/socialhub', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/socialhub/posts', icon: FileText, label: 'All Posts' },
+  { to: '/socialhub/posts/new', icon: PlusCircle, label: 'New Post' },
+  { to: '/socialhub/posts?status=archived', icon: Archive, label: 'Archive' },
+  { to: '/socialhub/accounts', icon: ShieldCheck, label: 'Connected Accounts' },
 ]
 
 export default function Sidebar() {
   const location = useLocation()
-  const isArchive = location.pathname === '/posts' && new URLSearchParams(location.search).get('status') === 'archived'
+  const isArchive = location.pathname === '/socialhub/posts' && new URLSearchParams(location.search).get('status') === 'archived'
 
   return (
     <aside className={styles.sidebar}>

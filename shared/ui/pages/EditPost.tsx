@@ -14,7 +14,7 @@ export default function EditPost() {
 
   const handleSubmit = async (data: PostCreate) => {
     await updateMutation.mutateAsync(data)
-    navigate(`/posts/${id}`)
+    navigate(`/socialhub/posts/${id}`)
   }
 
   if (isLoading) {
@@ -30,7 +30,7 @@ export default function EditPost() {
     return (
       <div className={styles.page}>
         <p style={{ color: 'var(--text-secondary)' }}>Post not found.</p>
-        <Button variant="ghost" onClick={() => navigate('/posts')}>
+        <Button variant="ghost" onClick={() => navigate('/socialhub/posts')}>
           <ArrowLeft size={14} /> Back
         </Button>
       </div>
@@ -40,7 +40,7 @@ export default function EditPost() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <Button variant="ghost" size="sm" onClick={() => navigate(`/posts/${id}`)}>
+        <Button variant="ghost" size="sm" onClick={() => navigate(`/socialhub/posts/${id}`)}>
           <ArrowLeft size={14} /> Back
         </Button>
         <div>
@@ -53,7 +53,7 @@ export default function EditPost() {
         <PostForm
           defaultValues={post}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(`/posts/${id}`)}
+          onCancel={() => navigate(`/socialhub/posts/${id}`)}
           loading={updateMutation.isPending}
         />
       </div>
