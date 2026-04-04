@@ -17,10 +17,8 @@
     "types": ["node"],
     "baseUrl": ".",
     "paths": {
-      "@/lib/api/_base": ["standalone/ui/mock_api.ts"],
-      "@/types/plugin-routes": ["standalone/ui/plugin-types.d.ts"],
-      "@/*": ["shared/ui/*"]
+      "@/*": ["src/*"]
     }
   },
-  "include": ["shared/ui", "plugin/ui", "standalone/ui"]
+  "include": ["src"]
 }
