@@ -38,6 +38,8 @@ services:
     depends_on:
       plugin_socialhub_db:
         condition: service_healthy
+      plugin_socialhub_ui:
+        condition: service_started
     networks:
       - invoice_app_network
     healthcheck:
@@ -45,6 +47,15 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+
+  plugin_socialhub_ui:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: plugin_socialhub_ui
+    restart: unless-stopped
+    networks:
+      - invoice_app_network
 
   plugin_socialhub_db:
     image: postgres:16-alpine

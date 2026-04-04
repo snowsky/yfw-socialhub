@@ -8,7 +8,7 @@
   "mode": "sidecar",
   "service_name": "plugin_socialhub",
   "api_prefix": "/api/v1/socialhub",
-  "ui_entry": "frontend/src/plugin.tsx",
+  "ui_entry": "/plugins/socialhub/",
   "database_tables": ["posts", "connected_accounts", "post_publications"],
   "permitted_core_tables": [],
   "api_routes": [
