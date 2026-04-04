@@ -70,7 +70,7 @@ export default function Dashboard() {
                 key={status}
                 className={styles.statCard}
                 style={{ borderColor: cfg.border, cursor: 'pointer' }}
-                onClick={() => navigate(`/posts?status=${status}`)}
+                onClick={() => navigate(`/socialhub/posts?status=${status}`)}
               >
                 <div className={styles.statCountRow}>
                   <div className={styles.statCount} style={{ color: cfg.color }}>{count}</div>
@@ -100,7 +100,7 @@ export default function Dashboard() {
                 key={platform}
                 className={styles.platformCard}
                 style={{ borderColor: cfg.border, cursor: 'pointer' }}
-                onClick={() => navigate(`/posts?platform=${platform}`)}
+                onClick={() => navigate(`/socialhub/posts?platform=${platform}`)}
               >
                 <div className={styles.platformIcon} style={{ color: cfg.color }}>{cfg.icon}</div>
                 <div className={styles.platformInfo}>
@@ -141,7 +141,7 @@ export default function Dashboard() {
               <div
                 key={post.id}
                 className={styles.recentItem}
-                onClick={() => navigate(`/posts/${post.id}`)}
+                onClick={() => navigate(`/socialhub/posts/${post.id}`)}
               >
                 <div className={styles.recentLeft}>
                   <PlatformBadge platform={post.platform} customName={post.custom_platform} size="sm" />
