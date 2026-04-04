@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
+ARG VITE_MODE=standalone
+ENV VITE_MODE=${VITE_MODE}
 RUN npm run build
 
 FROM nginx:alpine

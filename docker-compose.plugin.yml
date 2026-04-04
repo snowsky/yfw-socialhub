@@ -55,6 +55,8 @@ services:
     build:
       context: ./yfw-socialhub/frontend
       dockerfile: Dockerfile
+      args:
+        VITE_MODE: sidecar
     container_name: plugin_socialhub_ui
     restart: unless-stopped
     environment:
