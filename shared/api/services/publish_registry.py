@@ -1,4 +1,4 @@
-from ...models import Platform
+from ..models import Platform
 from .publishers.base import PlatformPublisher
 from .publishers.facebook import FacebookPublisher
 from .publishers.linkedin import LinkedInPublisher
