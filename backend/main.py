@@ -21,7 +21,7 @@ from routers.accounts import accounts_router
 settings = get_settings()
 
 PLUGIN_PREFIX = "/api/v1/socialhub"
-_PLUGIN_MANIFEST = json.loads((Path(__file__).parent.parent / "plugin.json").read_text())
+_PLUGIN_MANIFEST = json.loads((Path(__file__).parent / "plugin.json").read_text())
 
 app = FastAPI(
     title="SocialHub",

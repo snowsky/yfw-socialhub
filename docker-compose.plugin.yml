@@ -17,8 +17,8 @@
 services:
   plugin_socialhub:
     build:
-      context: ./yfw-socialhub/backend
-      dockerfile: Dockerfile
+      context: ./yfw-socialhub
+      dockerfile: backend/Dockerfile
     container_name: plugin_socialhub
     restart: unless-stopped
     environment:
