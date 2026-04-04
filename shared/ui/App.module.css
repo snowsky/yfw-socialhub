@@ -1,0 +1,41 @@
+.layout {
+  display: flex;
+  min-height: 100%;
+  background: var(--sh-bg-base);
+  /* Break out of parent AppLayout's padding (top/right/bottom only — left is flush with AppSidebar) */
+  margin: -1.5rem -1.5rem -1.5rem 0;
+}
+
+@media (min-width: 768px) {
+  .layout {
+    margin: -2rem -2rem -2rem 0;
+  }
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.content {
+  padding: 40px 36px 48px;
+  max-width: 1320px;
+  margin: 0 auto;
+  animation: fadeIn 0.3s ease both;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .main {
+    padding-top: 0;
+  }
+
+  .content {
+    padding: 20px 16px 32px;
+  }
+}

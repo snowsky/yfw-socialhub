@@ -1,0 +1,40 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: standalone/docker/api.Dockerfile
+    env_file: [../../.env]
+    ports:
+      - "${API_PORT:-8001}:8001"
+    volumes:
+      - socialhub_db:/app/socialhub_db
+    environment:
+      # Optional local API key for basic security. Empty = no auth required in standalone.
+      - SOCIALHUB_API_KEY=${SOCIALHUB_API_KEY:-}
+      - SOCIALHUB_DATABASE_URL=sqlite:///./socialhub_db/socialhub.db
+
+  ui:
+    build:
+      context: ../..
+      dockerfile: standalone/docker/ui.Dockerfile
+    ports:
+      - "${UI_PORT:-3001}:80"
+    depends_on: [api]
+
+# Uncomment to use Postgres instead of SQLite
+# db:
+#   image: postgres:16-alpine
+#   environment:
+#     POSTGRES_USER: ${POSTGRES_USER:-socialhub}
+#     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-socialhub}
+#     POSTGRES_DB: ${POSTGRES_DB:-socialhub}
+#   volumes:
+#     - socialhub_db_data:/var/lib/postgresql/data
+#   healthcheck:
+#     test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-socialhub}"]
+#     interval: 5s
+#     retries: 5
+
+volumes:
+  socialhub_db:
+# socialhub_db_data:
