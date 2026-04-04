@@ -16,6 +16,7 @@ from ..services.token_crypto import encrypt_token
 from .. import crud as crud
 
 accounts_router = APIRouter(prefix='/accounts', tags=['accounts'])
+router = accounts_router  # alias used by route decorators below
 
 OWNER_KEY = 'local-user'
 REDDIT_ME_URL = 'https://oauth.reddit.com/api/v1/me'
