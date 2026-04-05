@@ -1,0 +1,93 @@
+# Sidecar plugin mode — attach SocialHub to a running YFW main app.
+#
+# Usage (run from the invoice_app/ directory):
+#   docker-compose -f docker-compose.yml \
+#                  -f yfw-socialhub/docker-compose.plugin.yml up
+#
+# NOTE: build.context paths are relative to invoice_app/ (the first -f file's
+# directory), not to this file's location. Do NOT run this file standalone.
+#
+# Required env vars (add to invoice_app/.env):
+#   SECRET_KEY          — already set in main app; forwarded as YFW_SECRET_KEY
+#   SOCIALHUB_DB_PASS   — password for the plugin's isolated postgres (default: shpass)
+#
+# The main app's nginx routes /api/v1/socialhub/* to plugin_socialhub:8000.
+# See: infra/docker/nginx.conf (add the location block documented in README).
+
+services:
+  plugin_socialhub:
+    build:
+      context: ./yfw-socialhub
+      dockerfile: backend/Dockerfile
+    container_name: plugin_socialhub
+    restart: unless-stopped
+    environment:
+      SOCIALHUB_DATABASE_URL: postgresql://socialhub:${SOCIALHUB_DB_PASS:-shpass}@plugin_socialhub_db:5432/socialhub
+      YFW_SECRET_KEY: ${SECRET_KEY}            # shared with main app for JWT validation
+      SOCIALHUB_API_KEY: ""                    # empty = JWT mode only
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID:-}
+      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET:-}
+      REDDIT_REDIRECT_URI: ${REDDIT_REDIRECT_URI:-http://localhost:8080/api/v1/socialhub/accounts/reddit/callback}
+      FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
+      FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET:-}
+      FACEBOOK_REDIRECT_URI: ${FACEBOOK_REDIRECT_URI:-http://localhost:8080/api/v1/socialhub/accounts/facebook/callback}
+      FACEBOOK_API_VERSION: ${FACEBOOK_API_VERSION:-v22.0}
+      LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+      LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+      LINKEDIN_REDIRECT_URI: ${LINKEDIN_REDIRECT_URI:-http://localhost:8080/api/v1/socialhub/accounts/linkedin/callback}
+      LINKEDIN_API_VERSION: ${LINKEDIN_API_VERSION:-202503}
+    depends_on:
+      plugin_socialhub_db:
+        condition: service_healthy
+      plugin_socialhub_ui:
+        condition: service_started
+    networks:
+      - invoice_app_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  plugin_socialhub_ui:
+    build:
+      context: ./yfw-socialhub/frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_MODE: sidecar
+    container_name: plugin_socialhub_ui
+    restart: unless-stopped
+    environment:
+      BACKEND_HOST: plugin_socialhub
+    networks:
+      - invoice_app_network
+
+  plugin_socialhub_db:
+    image: postgres:16-alpine
+    container_name: plugin_socialhub_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: socialhub
+      POSTGRES_PASSWORD: ${SOCIALHUB_DB_PASS:-shpass}
+      POSTGRES_DB: socialhub
+    volumes:
+      - plugin_socialhub_db_data:/var/lib/postgresql/data
+    networks:
+      - invoice_app_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U socialhub"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  plugin_socialhub_db_data:
+
+networks:
+  invoice_app_network:
+    # When merged with the main docker-compose.yml via -f, Docker Compose reuses
+    # the main app's invoice_app_network (created as invoice_app_invoice_app_network).
+    # When run standalone for testing, a local network is created automatically.
+    driver: bridge
