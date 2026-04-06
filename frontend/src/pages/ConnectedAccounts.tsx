@@ -5,6 +5,7 @@ import Button from '../components/ui/Button'
 import ConfirmModal from '../components/ui/ConfirmModal'
 import { useAccounts, useDeleteAccount } from '../hooks/useAccounts'
 import { accountsApi } from '../api/accounts'
+import { recordPublicUsage } from '../lib/publicUsage'
 import type { ConnectedAccount } from '../types'
 import styles from './ConnectedAccounts.module.css'
 
@@ -99,6 +100,7 @@ export default function ConnectedAccounts() {
       return
     }
 
+    recordPublicUsage(`CONNECT ${platform}`)
     popupRef.current = popup
     popup.focus()
   }

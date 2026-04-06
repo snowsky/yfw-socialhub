@@ -1,3 +1,5 @@
+import { recordPublicUsage } from '../publicUsage'
+
 /**
  * Base API request helper.
  *
@@ -13,6 +15,7 @@ export async function apiRequest<T = unknown>(
   init: RequestInit = {},
 ): Promise<T> {
   const token = localStorage.getItem('token')
+  const method = (init.method || 'GET').toUpperCase()
 
   const response = await fetch(`${BASE}${path}`, {
     ...init,
@@ -29,8 +32,17 @@ export async function apiRequest<T = unknown>(
   }
 
   if (response.status === 204) {
+    if (path.startsWith('/socialhub/') && method !== 'GET') {
+      recordPublicUsage(`${method} ${path}`)
+    }
     return undefined as T
   }
 
-  return response.json() as Promise<T>
+  const result = await response.json() as T
+
+  if (path.startsWith('/socialhub/') && method !== 'GET') {
+    recordPublicUsage(`${method} ${path}`)
+  }
+
+  return result
 }
