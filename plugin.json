@@ -26,5 +26,11 @@
       "description": "Manage connected social accounts"
     }
   ],
-  "features": ["post_scheduling", "multi_platform_publishing"]
+  "features": ["post_scheduling", "multi_platform_publishing"],
+  "public_page": {
+    "path": "/p/socialhub",
+    "label": "Social Hub Public",
+    "description": "Public social media feed",
+    "ui_entry": "/plugins/socialhub/public/"
+  }
 }
