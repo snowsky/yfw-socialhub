@@ -175,7 +175,6 @@
 .rowMain {
   flex: 1;
   min-width: 0;
-  cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -187,6 +186,8 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+.rowTitle:hover, .rowTitle:focus-visible { text-decoration: underline; }
 
 .rowTitle {
   font-size: 15px;
