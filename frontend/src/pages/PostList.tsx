@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Search, Plus, Trash2, Edit3, ExternalLink, Filter, Sparkles, Archive, RotateCcw } from 'lucide-react'
 import { usePosts, useDeletePost, useUpdateAnyPost } from '../hooks/usePosts'
 import { PlatformBadge, StatusBadge, Tag } from '../components/ui/Badges'
@@ -155,11 +155,13 @@ export default function PostList() {
               className={styles.row}
               style={{ animationDelay: `${i * 0.03}s` }}
             >
-              <div className={styles.rowMain} onClick={() => navigate(`/socialhub/posts/${post.id}`)}>
+              <div className={styles.rowMain}>
                 <div className={styles.rowTop}>
                   <PlatformBadge platform={post.platform} customName={post.custom_platform} size="sm" />
                   <StatusBadge status={post.status} size="sm" />
-                  <span className={styles.rowTitle}>{post.title}</span>
+                  <Link className={styles.rowTitle} to={'/socialhub/posts/' + post.id}>
+                    {post.title || 'Untitled post'}
+                  </Link>
                 </div>
                 <div className={styles.rowBottom}>
                   <span className={styles.rowMeta}>
@@ -171,7 +173,7 @@ export default function PostList() {
                   )}
                   {post.url && (
                     <a href={post.url} target="_blank" rel="noopener noreferrer"
-                      onClick={e => e.stopPropagation()}
+                      aria-label={'Open published post: ' + (post.title || 'Untitled post')}
                       className={styles.urlLink}
                     >
                       <ExternalLink size={12} />
